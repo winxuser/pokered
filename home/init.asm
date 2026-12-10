@@ -52,6 +52,8 @@ DEF LCDC_DEFAULT EQU LCDC_ON | LCDC_WIN_9C00 | LCDC_WIN_ON | LCDC_BLOCK21 | LCDC
 	jr nz, .loop
 
 	call ClearVram
+	; Initialise the first CGB background palette while LCD is off.
+	call InitCGBOverworldPalette
 
 	ld hl, STARTOF(HRAM)
 	ld bc, SIZEOF(HRAM)
