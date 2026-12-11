@@ -5,6 +5,11 @@ CalcLevelFromExperience::
 	call GetMonHeader
 	ld d, $1 ; init level to 1
 .loop
+	; Experience can be malformed or exceed the level-100 requirement.
+	; Never calculate a level above 100 or let the 8-bit counter wrap.
+	ld a, d
+	cp 100
+	ret z
 	inc d ; increment level
 	call CalcExperience
 	push hl
