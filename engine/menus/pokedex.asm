@@ -255,6 +255,8 @@ HandlePokedexListMenu:
 	cp 7
 	jr nc, .printPokemonLoop
 	ld d, a
+	and a
+	jr z, .noEntries
 	dec a
 	ld [wMaxMenuItem], a
 ; loop to print pokemon pokedex numbers and names
@@ -306,6 +308,11 @@ HandlePokedexListMenu:
 	ld [wPokedexNum], a
 	dec d
 	jr nz, .printPokemonLoop
+	jr .finishedPrinting
+.noEntries
+	xor a
+	ld [wMaxMenuItem], a
+.finishedPrinting
 	ld a, 01
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
@@ -314,7 +321,11 @@ HandlePokedexListMenu:
 	bit B_PAD_B, a
 	jp nz, .buttonBPressed
 	bit B_PAD_A, a
-	jp nz, .buttonAPressed ; avoids a bug where pressing down/up and then immediately A scrolls down twice instead of selecting the next pokemon
+	jr z, .checkIfUpPressed
+	ld a, [wDexMaxSeenMon]
+	and a
+	jp z, .buttonBPressed ; no entry can be selected when nothing has been seen
+	jp .buttonAPressed ; avoids a bug where pressing down/up and then immediately A scrolls down twice instead of selecting the next pokemon
 .checkIfUpPressed
 	bit B_PAD_UP, a
 	jr z, .checkIfDownPressed
