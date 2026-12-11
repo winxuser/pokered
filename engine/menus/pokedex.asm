@@ -223,12 +223,20 @@ HandlePokedexListMenu:
 	ld a, [hld]
 	ld c, 8
 .maxSeenPokemonInnerLoop
+	inc b ; Check for exhaustion without disturbing the bits in a
+	dec b
+	jr z, .noSeenPokemon
 	dec b
 	sla a
 	jr c, .storeMaxSeenPokemon
 	dec c
 	jr nz, .maxSeenPokemonInnerLoop
 	jr .maxSeenPokemonLoop
+
+.noSeenPokemon
+	xor a
+	ld [wDexMaxSeenMon], a
+	jr .loop
 
 .storeMaxSeenPokemon
 	ld a, b
