@@ -47,23 +47,18 @@ GymTrashScript:
 	add hl, de
 	ld a, [hli]
 
-; Bug: This code should calculate a value in the range [0, 3],
-; but if the mask and random number don't have any 1 bits in common, then
-; the result of the AND will be 0. When 1 is subtracted from that, the value
-; will become $ff. This will result in 255 being added to hl, which will cause
-; hl to point to one of the zero bytes that pad the end of the ROM bank.
-; Trash can 0 was intended to be able to have the second lock only when the
-; first lock was in trash can 1 or 3. However, due to this bug, trash can 0 can
-; have the second lock regardless of which trash can had the first lock.
-
+; Choose a valid adjacent trash can without indexing beyond the table.
 	ldh [hGymTrashCanRandNumMask], a
 	push hl
+.randomAdjacentCan
 	call Random
-	swap a
+	and 3
 	ld b, a
 	ldh a, [hGymTrashCanRandNumMask]
-	and b
-	dec a
+	cp b
+	jr z, .randomAdjacentCan
+	jr c, .randomAdjacentCan
+	ld a, b
 	pop hl
 
 	ld d, 0
@@ -105,10 +100,9 @@ GymTrashScript:
 	jp PrintPredefTextID
 
 GymTrashCans:
-; byte 0: mask for random number
+; byte 0: number of valid adjacent trash cans
 ; bytes 1-4: indices of the trash cans that can have the second lock
-;            (but see the comment above explaining a bug regarding this)
-; Note that the mask is simply the number of valid trash can indices that
+; The count is the number of valid trash can indices that
 ; follow. The remaining bytes are filled with 0 to pad the length of each entry
 ; to 5 bytes.
 	db 2,  1,  3,  0,  0 ; 0
@@ -167,10 +161,3 @@ VermilionGymTrashFailText::
 	rst _PlaySound
 	call WaitForSoundToFinish
 	rst TextScriptEnd
-
-	; Trash cans are broken and can read the 255th entry sometimes for
-	; the second can.
-	; rgblink was placing stuff here, so the behavior was different from
-	; original Red.  This is the simplest non-code fix: allocate zeroes as
-	; far as the broken code could reach.
-		ds 255
