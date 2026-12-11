@@ -216,8 +216,8 @@ HandlePokedexListMenu:
 	ld de, PokedexMenuItemsText
 	call PlaceString
 ; find the highest pokedex number among the pokemon the player has seen
-	ld b, 252 ; Temp fix
-;	ld hl, wPokedexSeenEnd - 1
+	ld hl, wPokedexSeenEnd - 1 ; Start at the final seen-Pokemon byte
+	ld b, 252 ; Count backward from Pokédex #251
 ;	ld b, (wPokedexSeenEnd - wPokedexSeen) * 8 + 1
 .maxSeenPokemonLoop
 	ld a, [hld]
