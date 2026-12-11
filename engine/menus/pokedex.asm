@@ -216,19 +216,27 @@ HandlePokedexListMenu:
 	ld de, PokedexMenuItemsText
 	call PlaceString
 ; find the highest pokedex number among the pokemon the player has seen
-	ld hl, wPokedexSeenEnd - 1 ; Start at the final seen-Pokemon byte
-	ld b, 252 ; Count backward from Pokédex #251
-;	ld b, (wPokedexSeenEnd - wPokedexSeen) * 8 + 1
+	; The 251 species occupy 32 bytes. Ignore the five unused high bits
+	; of the final byte before scanning down from Pokédex number 251.
+	ld hl, wPokedexSeenEnd - 1
+	ld a, [hld]
+	and %00000111
+	add a, a
+	add a, a
+	add a, a
+	add a, a
+	add a, a
+	ld b, 251
+	ld c, 3
+	jr .maxSeenPokemonInnerLoop
 .maxSeenPokemonLoop
 	ld a, [hld]
 	ld c, 8
 .maxSeenPokemonInnerLoop
-	inc b ; Check for exhaustion without disturbing the bits in a
-	dec b
-	jr z, .noSeenPokemon
-	dec b
 	sla a
 	jr c, .storeMaxSeenPokemon
+	dec b
+	jr z, .noSeenPokemon
 	dec c
 	jr nz, .maxSeenPokemonInnerLoop
 	jr .maxSeenPokemonLoop
