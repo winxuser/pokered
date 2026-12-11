@@ -137,6 +137,7 @@ Evolution_PartyMonLoop: ; loop over party mons
 	rst _DelayFrames
 
 	call TyrogueEvolutionChoice ; added routine at the end of this file
+	jp c, CancelledEvolution
 	; store Tyrogue's chosen evolution in wEvoNewSpecies: 00 for Chan, 01 for Lee, 02 for Top
 	ld a, [wCurrentMenuItem]
 	cp 0
@@ -596,17 +597,14 @@ TyrogueEvolutionChoice::
 	jr nz, .noEvolution ; if B was pressed, no evolution
 ; A was pressed
 	call PlaceUnfilledArrowMenuCursor
-	ld a, [wCurrentMenuItem]
-	jp LoadScreenTilesFromBuffer1
+	call LoadScreenTilesFromBuffer1
+	and a ; selected an evolution; return with carry clear
+	ret
 .noEvolution
 	ld a, 1
 	ld [wEvoCancelled], a
 	call LoadScreenTilesFromBuffer1
-	ld hl, StoppedEvolvingText
-	rst _PrintText
-	pop hl
-	pop hl
-	call Evolution_ReloadTilesetTilePatterns
-	jp Evolution_PartyMonLoop
+	scf ; let the caller use the normal cancellation cleanup
+	ret
 
 INCLUDE "data/pokemon/evos_moves.asm"
