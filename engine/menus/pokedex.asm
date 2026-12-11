@@ -261,7 +261,11 @@ HandlePokedexListMenu:
 	ld d, 7
 	ld a, [wDexMaxSeenMon]
 	cp 7
-	jr nc, .printPokemonLoop
+	jr c, .shortList
+	ld a, 6 ; seven visible rows, indexed 0 through 6
+	ld [wMaxMenuItem], a
+	jr .printPokemonLoop
+.shortList
 	ld d, a
 	and a
 	jr z, .noEntries
