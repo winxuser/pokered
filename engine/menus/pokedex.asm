@@ -305,7 +305,7 @@ HandlePokedexListMenu:
 	call HandleMenuInput
 	bit B_PAD_B, a
 	jp nz, .buttonBPressed
-	bit B_PAD_B, a
+	bit B_PAD_A, a
 	jp nz, .buttonAPressed ; avoids a bug where pressing down/up and then immediately A scrolls down twice instead of selecting the next pokemon
 .checkIfUpPressed
 	bit B_PAD_UP, a
